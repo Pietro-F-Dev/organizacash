@@ -18,6 +18,7 @@ export const Table = styled.table`
     letter-spacing: 0.06em;
     padding: 12px 16px;
     border-bottom: 1px solid ${({ theme }) => theme.colors.border};
+    white-space: nowrap;
   }
 
   td {

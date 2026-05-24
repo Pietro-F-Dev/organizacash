@@ -20,8 +20,6 @@ import {
 } from '@/components/ui';
 import {
   CheckIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
   CloseIcon,
   EditIcon,
   PlusIcon,
@@ -32,11 +30,6 @@ import { useThemeContext } from '@/hooks/useThemeContext';
 import { formatBRLShort } from '@/utils/format';
 import { monthsUntilDeadline } from '@/utils/stats';
 import type { Goal } from '@/types';
-
-const PT_MONTHS = [
-  'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
-  'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
-];
 
 const GOAL_ICONS = ['◆', '▣', '●', '▲', '★', '♦', '■', '▶', '✦', '❋'];
 
@@ -153,19 +146,6 @@ const IconBtn = styled.button<{ $active?: boolean }>`
   place-items: center;
 `;
 
-const MonthNav = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 2px;
-`;
-
-const MonthLabel = styled.span`
-  font-size: 12px;
-  font-weight: 500;
-  min-width: 106px;
-  text-align: center;
-  color: ${({ theme }) => theme.colors.text2};
-`;
 
 const DepositRow = styled.div`
   display: flex;
@@ -336,7 +316,6 @@ function AddGoalModal({ onClose }: { onClose: () => void }) {
 }
 
 export function Metas() {
-  const now = new Date();
   const { goals, updateGoal, removeGoal, addTransaction, categories } = useApp();
   const { hideBalances } = useThemeContext();
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -368,18 +347,6 @@ export function Metas() {
     }
     handleComplete(g);
   };
-  const [selectedYear, setSelectedYear] = useState(now.getFullYear());
-  const [selectedMonth, setSelectedMonth] = useState(now.getMonth() + 1);
-
-  const goPrev = () => {
-    if (selectedMonth === 1) { setSelectedMonth(12); setSelectedYear((y) => y - 1); }
-    else setSelectedMonth((m) => m - 1);
-  };
-  const goNext = () => {
-    if (selectedMonth === 12) { setSelectedMonth(1); setSelectedYear((y) => y + 1); }
-    else setSelectedMonth((m) => m + 1);
-  };
-
   const startEdit = (g: Goal) => {
     setEditingId(g.id);
     setEditVal({ name: g.name, target: g.target, deadline: g.deadline });
@@ -424,15 +391,6 @@ export function Metas() {
         <Card>
           <CardHead>
             <CardTitle>Progresso geral</CardTitle>
-            <MonthNav>
-              <Button $variant="ghost" $iconOnly onClick={goPrev}>
-                <ChevronLeftIcon size={14} />
-              </Button>
-              <MonthLabel>{PT_MONTHS[selectedMonth - 1].slice(0, 3)} {selectedYear}</MonthLabel>
-              <Button $variant="ghost" $iconOnly onClick={goNext}>
-                <ChevronRightIcon size={14} />
-              </Button>
-            </MonthNav>
           </CardHead>
           <Num style={{ display: 'block', fontSize: 32, marginTop: 12, fontWeight: 500, color: 'var(--accent)' }}>
             {overallPct.toFixed(0)}%

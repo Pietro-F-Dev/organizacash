@@ -261,9 +261,9 @@ export function Relatorios() {
           <thead>
             <tr>
               <th>Conta</th>
-              <th>Transações</th>
-              <th>Entradas</th>
-              <th>Saídas</th>
+              <th style={{ textAlign: 'right' }}>Transações</th>
+              <th style={{ textAlign: 'right' }}>Entradas</th>
+              <th style={{ textAlign: 'right' }}>Saídas</th>
               <th style={{ textAlign: 'right' }}>Saldo do período</th>
             </tr>
           </thead>
@@ -280,9 +280,9 @@ export function Relatorios() {
               return (
                 <tr key={acc.id}>
                   <td style={{ fontWeight: 500 }}>{acc.name}</td>
-                  <td style={{ opacity: 0.7 }}><Num>{items.length}</Num></td>
-                  <td><Num style={{ color: '#4ADE80' }}>{hideBalances ? <HiddenVal>R$ 0.000</HiddenVal> : formatBRLShort(ins)}</Num></td>
-                  <td><Num style={{ color: '#FB7185' }}>{hideBalances ? <HiddenVal>R$ 0.000</HiddenVal> : formatBRLShort(outs)}</Num></td>
+                  <td style={{ textAlign: 'right', opacity: 0.7 }}><Num>{items.length}</Num></td>
+                  <td style={{ textAlign: 'right' }}><Num style={{ color: '#4ADE80' }}>{hideBalances ? <HiddenVal>R$ 0.000</HiddenVal> : formatBRLShort(ins)}</Num></td>
+                  <td style={{ textAlign: 'right' }}><Num style={{ color: '#FB7185' }}>{hideBalances ? <HiddenVal>R$ 0.000</HiddenVal> : formatBRLShort(outs)}</Num></td>
                   <td style={{ textAlign: 'right' }}>
                     <Num style={{ fontWeight: 500, color: balance < 0 ? '#FB7185' : '#4ADE80' }}>
                       {hideBalances ? <HiddenVal>R$ 0.000,00</HiddenVal> : (balance >= 0 ? '+' : '') + formatBRL(balance)}
