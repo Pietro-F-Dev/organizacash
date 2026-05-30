@@ -44,6 +44,7 @@ const Aside = styled.aside`
   position: sticky;
   top: 0;
   height: 100vh;
+  z-index: 100;
 
   @media (max-width: 640px) {
     display: none;
