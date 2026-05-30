@@ -20,7 +20,7 @@ import { EditTransactionModal } from '@/components/transactions/EditTransactionM
 import { ImportModal } from '@/components/transactions/ImportModal';
 import { useApp } from '@/hooks/useApp';
 import { useThemeContext } from '@/hooks/useThemeContext';
-import { formatBRL, formatDateShort } from '@/utils/format';
+import { formatBRL, formatDateShort, escapeHtml } from '@/utils/format';
 import type { Transaction } from '@/types';
 
 const SummaryCard = styled(Card)`
@@ -121,22 +121,22 @@ export function Transacoes() {
 
   const handleExport = () => {
     const fmt = (n: number) => Math.abs(n).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    const title = `Transações — ${PT_MONTHS[selectedMonth - 1]} ${selectedYear}`;
+    const title = escapeHtml(`Transações — ${PT_MONTHS[selectedMonth - 1]} ${selectedYear}`);
     const rows = filtered.map((t) => {
       const c = getCategory(t.categoryId);
       const a = getAccount(t.accountId);
       const color = t.amount >= 0 ? '#16a34a' : '#dc2626';
       const val = `${t.amount >= 0 ? '+' : '-'} R$ ${fmt(t.amount)}`;
       return `<tr>
-        <td>${t.date}</td>
-        <td>${esc(t.description)}</td>
-        <td>${esc(c?.name ?? '—')}</td>
-        <td>${esc(a?.name ?? '—')}</td>
+        <td>${escapeHtml(t.date)}</td>
+        <td>${escapeHtml(t.description)}</td>
+        <td>${escapeHtml(c?.name ?? '—')}</td>
+        <td>${escapeHtml(a?.name ?? '—')}</td>
         <td style="text-align:right;color:${color};font-weight:500">${val}</td>
       </tr>`;
     }).join('');
     const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+      <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';">
       <title>${title}</title>
       <style>
         *{margin:0;padding:0;box-sizing:border-box}
@@ -164,11 +164,15 @@ export function Transacoes() {
         <th>Data</th><th>Descrição</th><th>Categoria</th><th>Conta</th><th style="text-align:right">Valor</th>
       </tr></thead><tbody>${rows}</tbody></table>
       </body></html>`;
-    const win = window.open('', '_blank');
-    if (!win) return;
-    win.document.write(html);
-    win.document.close();
-    setTimeout(() => win.print(), 250);
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const blobUrl = URL.createObjectURL(blob);
+    const win = window.open(blobUrl, '_blank', 'noopener');
+    if (win) {
+      win.addEventListener('load', () => { win.print(); });
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
+    } else {
+      URL.revokeObjectURL(blobUrl);
+    }
   };
 
   return (

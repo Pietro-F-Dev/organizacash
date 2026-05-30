@@ -14,12 +14,22 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+const BYPASS_HOSTS = new Set([
+  'firestore.googleapis.com',
+  'identitytoolkit.googleapis.com',
+  'securetoken.googleapis.com',
+  'firebase.googleapis.com',
+  'firebaseapp.com',
+  'firebaseio.com',
+  'www.googleapis.com',
+]);
+
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
 
   const url = new URL(e.request.url);
-  // Never cache API calls (port 3001) or Firebase
-  if (url.port === '3001' || url.hostname.includes('firebase') || url.hostname.includes('google')) return;
+  // Never cache API calls (port 3001) or Firebase/Google auth endpoints
+  if (url.port === '3001' || BYPASS_HOSTS.has(url.hostname)) return;
 
   e.respondWith(
     caches.match(e.request).then((cached) => {

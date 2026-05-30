@@ -21,7 +21,7 @@ import { CheckIcon, DownloadIcon, PlusIcon } from '@/components/icons';
 import { AreaTrendChart, DonutChart, Sparkline } from '@/components/charts';
 import { useApp } from '@/hooks/useApp';
 import { useThemeContext } from '@/hooks/useThemeContext';
-import { formatBRL } from '@/utils/format';
+import { formatBRL, escapeHtml } from '@/utils/format';
 import { monthlyStats } from '@/utils/stats';
 
 const AssetRow = styled.div`
@@ -311,14 +311,13 @@ export function Investimentos() {
 
   const handleExport = () => {
     const fmt = (n: number) => n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const rows = investments.map((a) => {
       const pos = a.qty * a.price;
       const ytdColor = a.ytd >= 0 ? '#16a34a' : '#dc2626';
       return `<tr>
-        <td>${esc(a.ticker)}</td>
-        <td>${esc(a.name)}</td>
-        <td>${esc(a.type)}</td>
+        <td>${escapeHtml(a.ticker)}</td>
+        <td>${escapeHtml(a.name)}</td>
+        <td>${escapeHtml(a.type)}</td>
         <td>${a.qty.toLocaleString('pt-BR', { maximumFractionDigits: 4 })}</td>
         <td style="text-align:right">R$ ${fmt(a.price)}</td>
         <td style="text-align:right;font-weight:500">R$ ${fmt(pos)}</td>
@@ -356,11 +355,15 @@ export function Investimentos() {
         <th style="text-align:right">Ret. Ano</th>
       </tr></thead><tbody>${rows}</tbody></table>
       </body></html>`;
-    const win = window.open('', '_blank');
-    if (!win) return;
-    win.document.write(html);
-    win.document.close();
-    setTimeout(() => win.print(), 250);
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const blobUrl = URL.createObjectURL(blob);
+    const win = window.open(blobUrl, '_blank', 'noopener');
+    if (win) {
+      win.addEventListener('load', () => { win.print(); });
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
+    } else {
+      URL.revokeObjectURL(blobUrl);
+    }
   };
 
   return (
@@ -469,8 +472,8 @@ export function Investimentos() {
                   <DonutChart segments={segments} size={180} thickness={22} />
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  {segments.map((s, i) => (
-                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
+                  {segments.map((s) => (
+                    <div key={s.label} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <span style={{ width: 8, height: 8, borderRadius: 2, background: s.color }} />
                         <span style={{ opacity: 0.85 }}>{s.label}</span>
@@ -515,10 +518,10 @@ export function Investimentos() {
               Nenhum ativo do tipo "{filterType}".
             </div>
           )}
-          {filteredInvestments.map((a, i) => {
+          {filteredInvestments.map((a) => {
             const value = a.qty * a.price;
             return (
-              <AssetRow key={i}>
+              <AssetRow key={a.id ?? a.ticker}>
                 <AssetIcon>{a.ticker.slice(0, 3)}</AssetIcon>
                 <div>
                   <div style={{ fontWeight: 500 }}>{a.name}</div>

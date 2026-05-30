@@ -250,8 +250,8 @@ export function Dashboard() {
                   <DonutChart segments={expenseByCat} size={180} thickness={22} />
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {expenseByCat.slice(0, 4).map((s, i) => (
-                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
+                  {expenseByCat.slice(0, 4).map((s) => (
+                    <div key={s.label} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <LegendDot $color={s.color} />
                         <span style={{ opacity: 0.85 }}>{s.label}</span>

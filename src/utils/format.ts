@@ -38,3 +38,12 @@ export function formatNumberCompact(n: number): string {
   if (Math.abs(n) >= 1000) return Math.round(n / 1000) + 'k';
   return Math.round(n).toString();
 }
+
+export function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#x27;');
+}

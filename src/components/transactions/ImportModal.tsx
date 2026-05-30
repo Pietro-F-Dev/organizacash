@@ -53,27 +53,48 @@ const ErrorMsg = styled.div`
   margin-top: 6px;
 `;
 
+const FORMULA_RE = /^[=+\-@|]/;
+
 function parseCsv(text: string): string[][] {
   const sep = text.includes(';') ? ';' : ',';
   return text
     .split(/\r?\n/)
     .filter((l) => l.trim())
-    .map((l) => l.split(sep).map((c) => c.trim().replace(/^"|"$/g, '')));
+    .map((l) =>
+      l.split(sep).map((c) => {
+        const val = c.trim().replace(/^"|"$/g, '');
+        return FORMULA_RE.test(val) ? `'${val}` : val;
+      }),
+    );
 }
+
+const MAX_AMOUNT = 1_000_000_000;
 
 function parseAmount(raw: string): number | null {
   const cleaned = raw.replace(/R\$\s?/g, '').replace(/\./g, '').replace(',', '.').trim();
   const n = parseFloat(cleaned);
+  if (!isFinite(n) || Math.abs(n) > MAX_AMOUNT) return null;
   return isNaN(n) ? null : n;
 }
+
+const MIN_YEAR = 2000;
+const MAX_YEAR = new Date().getFullYear() + 1;
 
 function parseDate(raw: string): string | null {
   // DD/MM/YYYY
   const m1 = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-  if (m1) return `${m1[3]}-${m1[2].padStart(2, '0')}-${m1[1].padStart(2, '0')}`;
+  if (m1) {
+    const y = parseInt(m1[3], 10);
+    if (y < MIN_YEAR || y > MAX_YEAR) return null;
+    return `${m1[3]}-${m1[2].padStart(2, '0')}-${m1[1].padStart(2, '0')}`;
+  }
   // YYYY-MM-DD
   const m2 = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (m2) return raw;
+  if (m2) {
+    const y = parseInt(m2[1], 10);
+    if (y < MIN_YEAR || y > MAX_YEAR) return null;
+    return raw;
+  }
   return null;
 }
 

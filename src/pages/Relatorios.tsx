@@ -228,8 +228,8 @@ export function Relatorios() {
                   <DonutChart segments={catTotals.filter((s) => s.value > 0)} size={210} thickness={26} />
                 </div>
                 <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  {catTotals.filter((s) => s.value > 0).map((s, i) => (
-                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
+                  {catTotals.filter((s) => s.value > 0).map((s) => (
+                    <div key={s.label} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <span style={{ width: 8, height: 8, borderRadius: 2, background: s.color }} />
                         <span style={{ opacity: 0.85 }}>{s.label}</span>
