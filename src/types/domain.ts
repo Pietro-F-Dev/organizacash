@@ -61,3 +61,17 @@ export interface User {
   email: string | null;
   photoURL: string | null;
 }
+
+export type RecurringFrequency = 'weekly' | 'monthly' | 'yearly';
+
+export interface RecurringTransaction {
+  id: string;
+  description: string;
+  amount: number;          // positive = income, negative = expense
+  categoryId: string;
+  accountId: string;
+  frequency: RecurringFrequency;
+  dayOfMonth: number;      // 1–28 (used for monthly & yearly)
+  monthOfYear?: number;    // 1–12 (used for yearly)
+  active: boolean;
+}

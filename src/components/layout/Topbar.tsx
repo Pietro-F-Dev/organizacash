@@ -334,6 +334,15 @@ export function Topbar() {
   return (
     <Wrap>
       <Crumbs>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" width="28" height="28" style={{ borderRadius: 7, flexShrink: 0 }}>
+          <rect width="28" height="28" rx="7" fill="#0a0a0b"/>
+          <circle cx="19.5" cy="9.5" r="6" fill="#7C9CFF" opacity="0.12"/>
+          <polyline points="4.5,20 8,14.5 11,16.5 15.5,10 21,12.5"
+            fill="none" stroke="#7C9CFF" strokeWidth="2"
+            strokeLinecap="round" strokeLinejoin="round"/>
+          <circle cx="21" cy="12.5" r="1.9" fill="#7C9CFF"/>
+          <circle cx="21" cy="12.5" r="3.2" fill="#7C9CFF" opacity="0.25"/>
+        </svg>
         <span>OrganizaCash</span>
         <span className="sep">/</span>
         <span className="cur">{cur ? cur.label : 'Configurações'}</span>

@@ -1,4 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="8" fill="#0a0a0b"></rect>
-  <text x="16" y="22" text-anchor="middle" font-family="Geist, sans-serif" font-size="18" font-weight="700" fill="#7C9CFF">O</text>
+  <rect width="32" height="32" rx="8" fill="#0a0a0b"/>
+  <circle cx="22" cy="11" r="7" fill="#7C9CFF" opacity="0.12"/>
+  <polyline
+    points="5,23 9.5,16.5 13.5,19 19,11 24,13.5"
+    fill="none"
+    stroke="#7C9CFF"
+    stroke-width="2.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle cx="24" cy="13.5" r="2" fill="#7C9CFF"/>
+  <circle cx="24" cy="13.5" r="3.5" fill="#7C9CFF" opacity="0.25"/>
 </svg>

@@ -12,6 +12,7 @@ import { Relatorios } from '@/pages/Relatorios';
 import { Metas } from '@/pages/Metas';
 import { Orcamentos } from '@/pages/Orcamentos';
 import { Investimentos } from '@/pages/Investimentos';
+import { Agenda } from '@/pages/Agenda';
 import { Settings } from '@/pages/Settings';
 
 export function App() {
@@ -35,6 +36,7 @@ export function App() {
                         <Route path="/metas" element={<Metas />} />
                         <Route path="/orcamentos" element={<Orcamentos />} />
                         <Route path="/investimentos" element={<Investimentos />} />
+                        <Route path="/agenda" element={<Agenda />} />
                         <Route path="/settings" element={<Settings />} />
                         <Route path="*" element={<Navigate to="/" replace />} />
                       </Routes>

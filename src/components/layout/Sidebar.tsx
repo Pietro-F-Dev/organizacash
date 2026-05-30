@@ -8,6 +8,7 @@ import {
   WalletIcon,
   TrendingIcon,
   SettingsIcon,
+  CalendarIcon,
 } from '@/components/icons';
 import type { ComponentType } from 'react';
 
@@ -25,6 +26,7 @@ interface NavItem {
 export const NAV: NavItem[] = [
   { to: '/',              label: 'Dashboard',     Icon: DashboardIcon },
   { to: '/transacoes',    label: 'Transações',    Icon: ListIcon },
+  { to: '/agenda',        label: 'Agenda',        Icon: CalendarIcon },
   { to: '/relatorios',    label: 'Relatórios',    Icon: ChartIcon },
   { to: '/metas',         label: 'Metas',         Icon: TargetIcon },
   { to: '/orcamentos',    label: 'Orçamentos',    Icon: WalletIcon },
@@ -52,14 +54,9 @@ const Logo = styled.div`
   width: 36px;
   height: 36px;
   border-radius: 9px;
-  background: ${({ theme }) => theme.colors.text};
-  color: ${({ theme }) => theme.colors.bg};
-  display: grid;
-  place-items: center;
-  font-weight: 700;
-  font-size: 16px;
+  overflow: hidden;
   margin-bottom: 18px;
-  letter-spacing: -0.04em;
+  flex-shrink: 0;
 `;
 
 const NavButton = styled(NavLink)`
@@ -114,7 +111,17 @@ export function Sidebar() {
   const location = useLocation();
   return (
     <Aside>
-      <Logo>O</Logo>
+      <Logo>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="36" height="36">
+          <rect width="36" height="36" rx="9" fill="#0a0a0b"/>
+          <circle cx="25" cy="12" r="8" fill="#7C9CFF" opacity="0.12"/>
+          <polyline points="6,26 10,19 14,21 20,13 27,16"
+            fill="none" stroke="#7C9CFF" stroke-width="2.4"
+            strokeLinecap="round" strokeLinejoin="round"/>
+          <circle cx="27" cy="16" r="2.4" fill="#7C9CFF"/>
+          <circle cx="27" cy="16" r="4" fill="#7C9CFF" opacity="0.25"/>
+        </svg>
+      </Logo>
       {NAV.map(({ to, label, Icon }) => (
         <NavButton key={to} to={to} end={to === '/'}>
           <Icon size={18} />

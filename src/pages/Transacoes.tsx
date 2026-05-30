@@ -14,9 +14,10 @@ import {
   CategoryTag,
 } from '@/components/ui';
 
-import { ChevronLeftIcon, ChevronRightIcon, DownloadIcon, EditIcon, PlusIcon, TrashIcon } from '@/components/icons';
+import { ChevronLeftIcon, ChevronRightIcon, DownloadIcon, EditIcon, PlusIcon, TrashIcon, UploadIcon } from '@/components/icons';
 import { AddTransactionModal } from '@/components/transactions/AddTransactionModal';
 import { EditTransactionModal } from '@/components/transactions/EditTransactionModal';
+import { ImportModal } from '@/components/transactions/ImportModal';
 import { useApp } from '@/hooks/useApp';
 import { useThemeContext } from '@/hooks/useThemeContext';
 import { formatBRL, formatDateShort } from '@/utils/format';
@@ -77,6 +78,7 @@ export function Transacoes() {
   const [sortBy, setSortBy] = useState<SortKey>('date');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [modalOpen, setModalOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
   const [selectedYear, setSelectedYear] = useState(2026);
   const [selectedMonth, setSelectedMonth] = useState(5);
@@ -179,6 +181,7 @@ export function Transacoes() {
           </div>
         </div>
         <div className="right">
+          <Button $variant="ghost" onClick={() => setImportOpen(true)}><UploadIcon size={14} /> Importar</Button>
           <Button $variant="ghost" onClick={handleExport}><DownloadIcon size={14} /> Exportar</Button>
           <Button $variant="primary" onClick={() => setModalOpen(true)}>
             <PlusIcon size={14} /> Nova transação
@@ -318,6 +321,7 @@ export function Transacoes() {
 
       {modalOpen && <AddTransactionModal onClose={() => setModalOpen(false)} />}
       {editingTx && <EditTransactionModal transaction={editingTx} onClose={() => setEditingTx(null)} />}
+      {importOpen && <ImportModal onClose={() => setImportOpen(false)} />}
     </Page>
   );
 }

@@ -185,6 +185,18 @@ export const ChevronRightIcon = (p: IconProps) => (
   </Base>
 );
 
+export const UploadIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
+  </Base>
+);
+
+export const RepeatIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M17 2l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3" />
+  </Base>
+);
+
 export const GoogleIcon = ({ size = 18 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24">
     <path
