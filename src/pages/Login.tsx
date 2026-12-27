@@ -28,9 +28,20 @@ function signed(value: number): string {
   return `${value < 0 ? '−' : '+'} ${digits}`;
 }
 
+// Torn bottom edge, drawn as one shape. A repeating mask leaves a stray line
+// at zoom levels where the sheet's height is not a whole number of pixels.
+const TEETH = 25;
+const TOOTH_HEIGHT = 8;
+const tornEdge = [
+  '0 0',
+  ...Array.from({ length: TEETH }, (_, i) => `${(i * 100) / TEETH}% 1px, ${((i + 0.5) * 100) / TEETH}% 100%`),
+  '100% 1px',
+  '100% 0',
+].join(', ');
+
 const print = keyframes`
   from { clip-path: inset(0 0 100% 0); }
-  to   { clip-path: inset(0 0 0 0); }
+  to   { clip-path: inset(0 0 -${TOOTH_HEIGHT}px 0); }
 `;
 
 const Page = styled.main`
@@ -42,7 +53,7 @@ const Page = styled.main`
   background: ${({ theme }) => (theme.mode === 'dark' ? theme.colors.bg : theme.colors.borderStrong)};
 `;
 
-// The shadow sits on a wrapper because the sheet's mask would cut it off.
+// The shadow sits on a wrapper so that it follows the torn edge too.
 const Lift = styled.div`
   width: 100%;
   max-width: 400px;
@@ -50,16 +61,26 @@ const Lift = styled.div`
 `;
 
 const Sheet = styled.div`
+  position: relative;
   background: ${paper.sheet};
   color: ${paper.ink};
-  padding: 32px 32px 48px;
-  /* torn bottom edge */
-  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%;
-  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%;
+  padding: 32px 32px 40px;
   animation: ${print} 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
 
+  /* Overlaps the sheet by 1px so no seam shows between them. */
+  &::after {
+    content: '';
+    position: absolute;
+    top: calc(100% - 1px);
+    left: 0;
+    right: 0;
+    height: ${TOOTH_HEIGHT + 1}px;
+    background: ${paper.sheet};
+    clip-path: polygon(${tornEdge});
+  }
+
   @media (max-width: 400px) {
-    padding: 28px 22px 44px;
+    padding: 28px 22px 36px;
   }
   @media (prefers-reduced-motion: reduce) {
     animation: none;
