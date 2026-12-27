@@ -1,4 +1,5 @@
 import type { Transaction } from '@/types';
+import { toISODate } from '@/utils/format';
 
 export interface MonthStat {
   year: number;
@@ -35,7 +36,7 @@ export function dailyNetFlow(transactions: Transaction[], days = 30): number[] {
   return Array.from({ length: days }, (_, i) => {
     const d = new Date(today);
     d.setDate(d.getDate() - (days - 1) + i);
-    const dateStr = d.toISOString().slice(0, 10);
+    const dateStr = toISODate(d);
     return transactions
       .filter((t) => t.date === dateStr)
       .reduce((s, t) => s + t.amount, 0);
@@ -51,7 +52,7 @@ export function dailyAmounts(
   return Array.from({ length: days }, (_, i) => {
     const d = new Date(today);
     d.setDate(d.getDate() - (days - 1) + i);
-    const dateStr = d.toISOString().slice(0, 10);
+    const dateStr = toISODate(d);
     return transactions
       .filter((t) => t.date === dateStr && (type === 'income' ? t.amount > 0 : t.amount < 0))
       .reduce((s, t) => s + Math.abs(t.amount), 0);

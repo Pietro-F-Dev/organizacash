@@ -21,7 +21,7 @@ import { CheckIcon, DownloadIcon, PlusIcon } from '@/components/icons';
 import { AreaTrendChart, DonutChart, Sparkline } from '@/components/charts';
 import { useApp } from '@/hooks/useApp';
 import { useThemeContext } from '@/hooks/useThemeContext';
-import { formatBRL, escapeHtml } from '@/utils/format';
+import { formatBRL, escapeHtml, toISODate } from '@/utils/format';
 import { monthlyStats } from '@/utils/stats';
 
 const AssetRow = styled.div`
@@ -88,7 +88,7 @@ function AddAporteModal({ onClose }: { onClose: () => void }) {
   const [ytd, setYtd] = useState(0);
   const [dividends, setDividends] = useState(0);
   const [accountId, setAccountId] = useState(accounts[0]?.id ?? '');
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(toISODate(new Date()));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -325,6 +325,7 @@ export function Investimentos() {
       </tr>`;
     }).join('');
     const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+      <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';">
       <title>Investimentos</title>
       <style>
         *{margin:0;padding:0;box-sizing:border-box}
@@ -344,7 +345,7 @@ export function Investimentos() {
       <div class="sub">Gerado em ${new Date().toLocaleDateString('pt-BR')}</div>
       <div class="summary">
         <div><div class="s-label">Patrimônio</div><div class="s-value">R$ ${fmt(total)}</div></div>
-        <div><div class="s-label">Rentabilidade no Ano</div><div class="s-value" style="color:#16a34a">+${ytdPct.toFixed(2)}%</div></div>
+        <div><div class="s-label">Rentabilidade no Ano</div><div class="s-value" style="color:${ytdPct >= 0 ? '#16a34a' : '#dc2626'}">${ytdPct >= 0 ? '+' : ''}${ytdPct.toFixed(2)}%</div></div>
         <div><div class="s-label">vs CDI</div><div class="s-value">${vsCdi.toFixed(0)}%</div></div>
         <div><div class="s-label">Ativos</div><div class="s-value">${investments.length}</div></div>
       </div>
@@ -357,7 +358,8 @@ export function Investimentos() {
       </body></html>`;
     const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
     const blobUrl = URL.createObjectURL(blob);
-    const win = window.open(blobUrl, '_blank', 'noopener');
+    // 'noopener' would make window.open return null, so print() would never run.
+    const win = window.open(blobUrl, '_blank');
     if (win) {
       win.addEventListener('load', () => { win.print(); });
       setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
@@ -393,11 +395,11 @@ export function Investimentos() {
         </Card>
         <Card>
           <CardTitle>Rentabilidade no Ano</CardTitle>
-          <Num style={{ display: 'block', fontSize: 36, marginTop: 12, fontWeight: 500, color: '#4ADE80', letterSpacing: '-0.04em' }}>
-            + {ytdPct.toFixed(1)}%
+          <Num style={{ display: 'block', fontSize: 36, marginTop: 12, fontWeight: 500, color: ytdPct >= 0 ? '#4ADE80' : '#FB7185', letterSpacing: '-0.04em' }}>
+            {ytdPct >= 0 ? '+ ' : ''}{ytdPct.toFixed(1)}%
           </Num>
           <div style={{ marginTop: 14, fontSize: 12, opacity: 0.6 }}>
-            {hideBalances ? <HiddenVal>R$ 0.000</HiddenVal> : '+ ' + formatBRL(ytd)} em 2026
+            {hideBalances ? <HiddenVal>R$ 0.000</HiddenVal> : (ytd >= 0 ? '+ ' : '') + formatBRL(ytd)} em {new Date().getFullYear()}
           </div>
         </Card>
         <Card>

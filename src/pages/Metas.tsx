@@ -27,7 +27,7 @@ import {
 } from '@/components/icons';
 import { useApp } from '@/hooks/useApp';
 import { useThemeContext } from '@/hooks/useThemeContext';
-import { formatBRLShort } from '@/utils/format';
+import { formatBRLShort, toISODate } from '@/utils/format';
 import { monthsUntilDeadline } from '@/utils/stats';
 import type { Goal } from '@/types';
 
@@ -260,7 +260,7 @@ function AddGoalModal({ onClose }: { onClose: () => void }) {
       name: name.trim() || 'Nova meta',
       target: target || 1000,
       current: current || 0,
-      deadline: deadline.trim() || 'Dez 2026',
+      deadline: deadline.trim() || `Dez ${new Date().getFullYear()}`,
       icon,
     });
     onClose();
@@ -290,7 +290,7 @@ function AddGoalModal({ onClose }: { onClose: () => void }) {
       <Field>
         <label>Prazo</label>
         <Input
-          placeholder="Ex: Dez 2026"
+          placeholder={`Ex: Dez ${new Date().getFullYear()}`}
           value={deadline}
           onChange={(e) => setDeadline(e.target.value)}
         />
@@ -338,7 +338,7 @@ export function Metas() {
     if (accountId) {
       const catId = categories.find((c) => c.type === 'in')?.id ?? '';
       await addTransaction({
-        date: new Date().toISOString().slice(0, 10),
+        date: toISODate(new Date()),
         description: `Meta concluída: ${g.name}`,
         categoryId: catId,
         amount: g.current,
@@ -540,7 +540,7 @@ export function Metas() {
               <div style={{ display: 'flex', gap: 16, marginTop: 14, fontSize: 12, opacity: 0.7 }}>
                 {status !== 'complete' && (
                   <span>
-                    aporte sugerido <Num>{formatBRLShort(Math.max(0, g.target - g.current) / monthsUntilDeadline(g.deadline))}/mês</Num>
+                    aporte sugerido <Num>{hideBalances ? <HiddenVal>R$ 000</HiddenVal> : formatBRLShort(Math.max(0, g.target - g.current) / monthsUntilDeadline(g.deadline))}/mês</Num>
                   </span>
                 )}
                 <span>

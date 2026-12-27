@@ -123,7 +123,7 @@ const AvatarOverlay = styled.div`
 
 export function Settings() {
   const { mode, setMode, density, setDensity, accent, setAccent, notificationsEnabled, setNotificationsEnabled } = useThemeContext();
-  const { user, updatePhoto } = useAuth();
+  const { user, updatePhoto, signOut } = useAuth();
   const { accounts, addAccount, removeAccount, categories, addCategory, removeCategory } = useApp();
   const [newAccountName, setNewAccountName] = useState('');
   const [photoLoading, setPhotoLoading] = useState(false);
@@ -203,6 +203,7 @@ export function Settings() {
               )}
             </div>
           </div>
+          <Button $variant="ghost" style={{ marginTop: 18 }} onClick={() => void signOut()}>Sair da conta</Button>
           <input
             ref={fileInputRef}
             type="file"

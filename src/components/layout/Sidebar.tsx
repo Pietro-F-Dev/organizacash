@@ -1,37 +1,7 @@
 import styled from 'styled-components';
 import { NavLink, useLocation } from 'react-router-dom';
-import {
-  DashboardIcon,
-  ListIcon,
-  ChartIcon,
-  TargetIcon,
-  WalletIcon,
-  TrendingIcon,
-  SettingsIcon,
-  CalendarIcon,
-} from '@/components/icons';
-import type { ComponentType } from 'react';
-
-interface IconProps {
-  size?: number;
-  strokeWidth?: number;
-}
-
-interface NavItem {
-  to: string;
-  label: string;
-  Icon: ComponentType<IconProps>;
-}
-
-export const NAV: NavItem[] = [
-  { to: '/',              label: 'Dashboard',     Icon: DashboardIcon },
-  { to: '/transacoes',    label: 'Transações',    Icon: ListIcon },
-  { to: '/agenda',        label: 'Agenda',        Icon: CalendarIcon },
-  { to: '/relatorios',    label: 'Relatórios',    Icon: ChartIcon },
-  { to: '/metas',         label: 'Metas',         Icon: TargetIcon },
-  { to: '/orcamentos',    label: 'Orçamentos',    Icon: WalletIcon },
-  { to: '/investimentos', label: 'Investimentos', Icon: TrendingIcon },
-];
+import { SettingsIcon } from '@/components/icons';
+import { NAV } from './navItems';
 
 const Aside = styled.aside`
   background: ${({ theme }) => theme.colors.bg};

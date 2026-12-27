@@ -27,8 +27,16 @@ export function formatPercent(value: number, digits = 1): string {
   return `${(value * 100).toFixed(digits)}%`;
 }
 
+/** Date → yyyy-mm-dd in the user's timezone (toISOString would use UTC). */
+export function toISODate(d: Date): string {
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${month}-${day}`;
+}
+
 export function formatDateShort(iso: string): string {
-  return new Date(iso).toLocaleDateString('pt-BR', {
+  // A bare yyyy-mm-dd is parsed as UTC; the time suffix makes it local.
+  return new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString('pt-BR', {
     day: '2-digit',
     month: 'short',
   });

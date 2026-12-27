@@ -80,8 +80,8 @@ export function Transacoes() {
   const [modalOpen, setModalOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
-  const [selectedYear, setSelectedYear] = useState(2026);
-  const [selectedMonth, setSelectedMonth] = useState(5);
+  const [selectedYear, setSelectedYear] = useState(() => new Date().getFullYear());
+  const [selectedMonth, setSelectedMonth] = useState(() => new Date().getMonth() + 1);
 
   const goPrev = () => {
     if (selectedMonth === 1) { setSelectedMonth(12); setSelectedYear((y) => y - 1); }
@@ -166,7 +166,8 @@ export function Transacoes() {
       </body></html>`;
     const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
     const blobUrl = URL.createObjectURL(blob);
-    const win = window.open(blobUrl, '_blank', 'noopener');
+    // 'noopener' would make window.open return null, so print() would never run.
+    const win = window.open(blobUrl, '_blank');
     if (win) {
       win.addEventListener('load', () => { win.print(); });
       setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
