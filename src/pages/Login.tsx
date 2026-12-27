@@ -1,118 +1,199 @@
 import { useState } from 'react';
-import styled from 'styled-components';
+import styled, { css, keyframes } from 'styled-components';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
-import { Button } from '@/components/ui';
 import { GoogleIcon } from '@/components/icons';
+import { authErrorMessage } from '@/utils/authErrors';
 
-const Page = styled.div`
+// The statement is paper in both themes; only the desk behind it changes.
+const paper = {
+  sheet: '#f3f1ea',
+  ink: '#1b1b1d',
+  inkSoft: '#55534c',
+  rule: '#8b887e',
+  positive: '#17693a',
+  negative: '#a3271f',
+} as const;
+
+const SAMPLE = [
+  { label: 'Consultoria mensal', amount: 3200 },
+  { label: 'Site institucional', amount: 2450 },
+  { label: 'Coworking', amount: -480 },
+  { label: 'Imposto (DAS)', amount: -533.4 },
+];
+const SAMPLE_BALANCE = SAMPLE.reduce((sum, row) => sum + row.amount, 0);
+
+function signed(value: number): string {
+  const digits = Math.abs(value).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+  return `${value < 0 ? '−' : '+'} ${digits}`;
+}
+
+const print = keyframes`
+  from { clip-path: inset(0 0 100% 0); }
+  to   { clip-path: inset(0 0 0 0); }
+`;
+
+const Page = styled.main`
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   place-items: center;
-  background:
-    radial-gradient(80% 60% at 50% 0%, ${({ theme }) => theme.accentSoft}, transparent 70%),
-    ${({ theme }) => theme.colors.bg};
+  padding: 32px 16px;
+  background: ${({ theme }) => (theme.mode === 'dark' ? theme.colors.bg : theme.colors.borderStrong)};
 `;
 
-const Panel = styled.div`
-  width: 380px;
-  max-width: 92vw;
-  background: ${({ theme }) => theme.colors.surface};
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  border-radius: 16px;
-  padding: 40px 32px;
-  text-align: center;
+// The shadow sits on a wrapper because the sheet's mask would cut it off.
+const Lift = styled.div`
+  width: 100%;
+  max-width: 400px;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, ${({ theme }) => (theme.mode === 'dark' ? 0.55 : 0.16)}));
 `;
 
-const Logo = styled.div`
-  width: 56px;
-  height: 56px;
-  border-radius: 14px;
-  background: ${({ theme }) => theme.colors.text};
-  color: ${({ theme }) => theme.colors.bg};
-  display: grid;
-  place-items: center;
-  font-weight: 700;
-  font-size: 24px;
-  letter-spacing: -0.04em;
-  margin: 0 auto 22px;
+const Sheet = styled.div`
+  background: ${paper.sheet};
+  color: ${paper.ink};
+  padding: 32px 32px 48px;
+  /* torn bottom edge */
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%;
+  animation: ${print} 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  @media (max-width: 400px) {
+    padding: 28px 22px 44px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+`;
+
+const Brand = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+
+  img { display: block; border-radius: 7px; }
 `;
 
 const Title = styled.h1`
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  margin: 26px 0 24px;
+  text-wrap: balance;
+`;
+
+const Caption = styled.p`
+  font-size: 12px;
+  color: ${paper.inkSoft};
   margin: 0 0 8px;
-  letter-spacing: -0.02em;
 `;
 
-const Sub = styled.p`
+const Statement = styled.dl`
+  font-family: ${({ theme }) => theme.fonts.mono};
   font-size: 13px;
-  color: ${({ theme }) => theme.colors.text3};
-  margin: 0 0 28px;
-  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  margin: 0 0 26px;
+  padding: 8px 0;
+  border-top: 1px dashed ${paper.rule};
+  border-bottom: 1px dashed ${paper.rule};
 `;
 
-const GoogleBtn = styled(Button)`
-  width: 100%;
-  height: 44px;
-  background: ${({ theme }) => theme.colors.bgElev};
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  color: ${({ theme }) => theme.colors.text};
-  font-weight: 500;
+const Row = styled.div<{ $total?: boolean }>`
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
 
-  &:hover {
-    background: ${({ theme }) => theme.colors.surface2};
-    border-color: ${({ theme }) => theme.colors.borderStrong};
+  dt, dd { margin: 0; }
+  dd { white-space: nowrap; }
+
+  ${({ $total }) => $total && css`
+    margin-top: 6px;
+    padding-top: 12px;
+    border-top: 1px solid ${paper.ink};
+    font-weight: 600;
+  `}
+`;
+
+const focusRing = css`
+  &:focus-visible {
+    outline: 2px solid ${paper.ink};
+    outline-offset: 3px;
   }
 `;
 
-const Divider = styled.div`
+const GoogleButton = styled.button`
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin: 22px 0;
-  color: ${({ theme }) => theme.colors.text3};
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 8px;
+  background: ${paper.ink};
+  color: ${paper.sheet};
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s;
+  ${focusRing}
 
-  &::before, &::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: ${({ theme }) => theme.colors.border};
-  }
+  &:hover:not(:disabled) { background: #38383c; }
+  &:disabled { cursor: default; opacity: 0.6; }
 `;
 
-const ErrorBox = styled.div`
-  background: ${({ theme }) => theme.negativeSoft};
-  color: ${({ theme }) => theme.negative};
+const DemoButton = styled.button`
+  width: 100%;
+  min-height: 48px;
+  margin-top: 10px;
+  border: 1px solid ${paper.ink};
   border-radius: 8px;
-  padding: 10px 12px;
-  font-size: 12px;
-  margin-bottom: 16px;
-  text-align: left;
+  background: transparent;
+  color: ${paper.ink};
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  ${focusRing}
+
+  &:hover { background: rgba(27, 27, 29, 0.07); }
+`;
+
+const ErrorNote = styled.p`
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: ${paper.negative};
 `;
 
 const Hint = styled.p`
-  font-size: 11px;
-  color: ${({ theme }) => theme.colors.text4};
-  margin-top: 24px;
+  margin: 14px 0 0;
+  font-size: 12px;
   line-height: 1.5;
+  color: ${paper.inkSoft};
 `;
 
 export function Login() {
   const { signIn, signInDemo, isFirebaseConfigured, loading } = useAuth();
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
+  const [signingIn, setSigningIn] = useState(false);
 
   const handleGoogle = async () => {
     setError(null);
+    setSigningIn(true);
     try {
       await signIn();
       navigate('/', { replace: true });
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Falha ao entrar.');
+      setError(authErrorMessage(e));
+    } finally {
+      setSigningIn(false);
     }
   };
 
@@ -123,34 +204,54 @@ export function Login() {
 
   return (
     <Page>
-      <Panel>
-        <Logo>O</Logo>
-        <Title>Bem-vindo ao OrganizaCash</Title>
-        <Sub>
-          Controle financeiro pensado para quem trabalha por conta própria.
-          Entre para acessar seu painel.
-        </Sub>
+      <Lift>
+        <Sheet>
+          <Brand>
+            <img src="/favicon.svg" alt="" width={28} height={28} />
+            OrganizaCash
+          </Brand>
 
-        {error && <ErrorBox>{error}</ErrorBox>}
+          <Title>Suas contas de autônomo, em ordem.</Title>
 
-        <GoogleBtn onClick={() => void handleGoogle()} disabled={loading || !isFirebaseConfigured}>
-          <GoogleIcon size={18} />
-          Entrar com Google
-        </GoogleBtn>
+          <Caption id="sample-caption">Exemplo de um mês, em reais</Caption>
+          <Statement aria-labelledby="sample-caption">
+            {SAMPLE.map((row) => (
+              <Row key={row.label}>
+                <dt>{row.label}</dt>
+                <dd style={{ color: row.amount < 0 ? paper.negative : paper.positive }}>{signed(row.amount)}</dd>
+              </Row>
+            ))}
+            <Row $total>
+              <dt>Saldo</dt>
+              <dd>{signed(SAMPLE_BALANCE)}</dd>
+            </Row>
+          </Statement>
 
-        {!isFirebaseConfigured && (
-          <>
-            <Divider>ou</Divider>
-            <Button $variant="primary" style={{ width: '100%', height: 44 }} onClick={handleDemo}>
-              Entrar com conta demo
-            </Button>
-            <Hint>
-              Firebase não configurado. Preencha o <code>.env</code> com suas
-              credenciais para habilitar login com Google.
-            </Hint>
-          </>
-        )}
-      </Panel>
+          {error && <ErrorNote role="alert">{error}</ErrorNote>}
+
+          <GoogleButton
+            type="button"
+            onClick={() => void handleGoogle()}
+            disabled={loading || signingIn || !isFirebaseConfigured}
+            aria-busy={signingIn}
+          >
+            <GoogleIcon size={18} />
+            {signingIn ? 'Aguardando o Google…' : 'Entrar com Google'}
+          </GoogleButton>
+
+          {!isFirebaseConfigured && (
+            <>
+              <DemoButton type="button" onClick={handleDemo}>
+                Entrar com conta demo
+              </DemoButton>
+              <Hint>
+                Firebase não configurado. Preencha o <code>.env</code> com suas credenciais para habilitar o login com
+                Google.
+              </Hint>
+            </>
+          )}
+        </Sheet>
+      </Lift>
     </Page>
   );
 }
