@@ -43,7 +43,7 @@ O app também tem tema claro e escuro, botão para esconder os saldos, layout re
 - **Interface:** React 18, TypeScript, Styled Components e Recharts
 - **Rotas:** React Router 7
 - **Autenticação:** Firebase Auth (Google)
-- **Dados:** API REST via Axios
+- **Dados:** [API REST](https://github.com/Pietro-F-Dev/organizacash-api) com Express e Firestore
 - **Build e deploy:** Vite e Vercel
 
 ## Como rodar
@@ -63,7 +63,7 @@ Sem um arquivo `.env`, o login oferece uma **conta demo**. Ela permite navegar p
 
 ### Configuração completa
 
-Este repositório contém só o front-end. Para salvar dados, você precisa de um projeto no Firebase e de uma API com os [endpoints abaixo](#api).
+Este repositório contém só o front-end. Para salvar dados, você precisa de um projeto no Firebase e da [API do OrganizaCash](https://github.com/Pietro-F-Dev/organizacash-api) rodando.
 
 1. Crie um projeto no [console do Firebase](https://console.firebase.google.com/).
 2. Em **Authentication → Sign-in method**, habilite o **Google**.
@@ -93,7 +93,7 @@ Este repositório contém só o front-end. Para salvar dados, você precisa de u
 
 ## API
 
-O front-end envia o ID token do Firebase em `Authorization: Bearer <token>`. A API deve validar esse token e devolver apenas os dados do usuário autenticado.
+O front-end envia o ID token do Firebase em `Authorization: Bearer <token>`. A [organizacash-api](https://github.com/Pietro-F-Dev/organizacash-api) valida esse token e devolve apenas os dados do usuário autenticado. O app usa estas rotas:
 
 | Recurso | GET | POST | PUT `/:id` | DELETE `/:id` |
 | --- | :---: | :---: | :---: | :---: |
