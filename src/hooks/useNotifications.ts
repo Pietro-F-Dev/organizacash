@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useApp } from './useApp';
 import { useThemeContext } from './useThemeContext';
-import { useLocalStorage } from './useLocalStorage';
+import { useUserStorage } from './useUserStorage';
 
 export interface AppNotification {
   id: string;
@@ -15,7 +15,7 @@ export interface AppNotification {
 export function useNotifications() {
   const { budgets, transactions, goals, getCategory } = useApp();
   const { notificationsEnabled } = useThemeContext();
-  const [dismissed, setDismissed] = useLocalStorage<string[]>('oc.notif.dismissed', []);
+  const [dismissed, setDismissed] = useUserStorage<string[]>('oc.notif.dismissed', []);
 
   const now = new Date();
   const year = now.getFullYear();
@@ -45,7 +45,7 @@ export function useNotifications() {
 
       if (pct >= 100) {
         result.push({
-          id: `budget-${b.categoryId}-over`,
+          id: `budget-${year}-${month}-${b.categoryId}-over`,
           icon: '🔴',
           color: '#FB7185',
           title: 'Orçamento excedido',
@@ -54,7 +54,7 @@ export function useNotifications() {
         });
       } else if (pct >= 80) {
         result.push({
-          id: `budget-${b.categoryId}-near`,
+          id: `budget-${year}-${month}-${b.categoryId}-near`,
           icon: '🟠',
           color: '#F97316',
           title: 'Quase no limite',
@@ -63,7 +63,7 @@ export function useNotifications() {
         });
       } else if (pct >= 60) {
         result.push({
-          id: `budget-${b.categoryId}-warn`,
+          id: `budget-${year}-${month}-${b.categoryId}-warn`,
           icon: '🟡',
           color: '#EAB308',
           title: 'Atenção ao orçamento',
@@ -97,7 +97,7 @@ export function useNotifications() {
     }
 
     return result;
-  }, [computedBudgets, goals, getCategory, notificationsEnabled]);
+  }, [computedBudgets, goals, getCategory, notificationsEnabled, year, month]);
 
   const active = useMemo(() => all.filter((n) => !dismissed.includes(n.id)), [all, dismissed]);
 
@@ -105,7 +105,7 @@ export function useNotifications() {
     setDismissed((prev) => (prev.includes(id) ? prev : [...prev, id]));
 
   const dismissAll = () =>
-    setDismissed(all.map((n) => n.id));
+    setDismissed((prev) => [...new Set([...prev, ...all.map((n) => n.id)])]);
 
   return { notifications: active, count: active.length, dismiss, dismissAll };
 }

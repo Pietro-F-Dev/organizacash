@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { Modal, ModalActions, Field, Select, Button, Table, TableScroll, Num } from '@/components/ui';
 import { CheckIcon, UploadIcon } from '@/components/icons';
 import { useApp } from '@/hooks/useApp';
+import { parseAmount, parseCsv, parseDate } from '@/utils/csv';
 import { formatBRL } from '@/utils/format';
 
 interface Row {
@@ -52,51 +53,6 @@ const ErrorMsg = styled.div`
   color: #FB7185;
   margin-top: 6px;
 `;
-
-const FORMULA_RE = /^[=+\-@|]/;
-
-function parseCsv(text: string): string[][] {
-  const sep = text.includes(';') ? ';' : ',';
-  return text
-    .split(/\r?\n/)
-    .filter((l) => l.trim())
-    .map((l) =>
-      l.split(sep).map((c) => {
-        const val = c.trim().replace(/^"|"$/g, '');
-        return FORMULA_RE.test(val) ? `'${val}` : val;
-      }),
-    );
-}
-
-const MAX_AMOUNT = 1_000_000_000;
-
-function parseAmount(raw: string): number | null {
-  const cleaned = raw.replace(/R\$\s?/g, '').replace(/\./g, '').replace(',', '.').trim();
-  const n = parseFloat(cleaned);
-  if (!isFinite(n) || Math.abs(n) > MAX_AMOUNT) return null;
-  return isNaN(n) ? null : n;
-}
-
-const MIN_YEAR = 2000;
-const MAX_YEAR = new Date().getFullYear() + 1;
-
-function parseDate(raw: string): string | null {
-  // DD/MM/YYYY
-  const m1 = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-  if (m1) {
-    const y = parseInt(m1[3], 10);
-    if (y < MIN_YEAR || y > MAX_YEAR) return null;
-    return `${m1[3]}-${m1[2].padStart(2, '0')}-${m1[1].padStart(2, '0')}`;
-  }
-  // YYYY-MM-DD
-  const m2 = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (m2) {
-    const y = parseInt(m2[1], 10);
-    if (y < MIN_YEAR || y > MAX_YEAR) return null;
-    return raw;
-  }
-  return null;
-}
 
 interface Props {
   onClose: () => void;
@@ -172,17 +128,29 @@ export function ImportModal({ onClose }: Props) {
   async function handleImport() {
     if (!validRows.length || !categoryId || !accountId) return;
     setImporting(true);
-    for (const r of validRows) {
-      await addTransaction({
-        date: parseDate(r.date)!,
-        description: r.description,
-        amount: r.amount,
-        categoryId,
-        accountId,
-      });
+    setError('');
+    let imported = 0;
+    try {
+      for (const r of validRows) {
+        await addTransaction({
+          date: parseDate(r.date)!,
+          description: r.description,
+          amount: r.amount,
+          categoryId,
+          accountId,
+        });
+        imported += 1;
+      }
+      setDone(true);
+    } catch (e) {
+      // Drop the rows already saved so that trying again does not duplicate them.
+      const saved = new Set(validRows.slice(0, imported));
+      setRows((prev) => prev.filter((r) => !saved.has(r)));
+      const reason = e instanceof Error ? e.message : 'Erro ao importar.';
+      setError(`${imported} de ${validRows.length} importadas. ${reason}`);
+    } finally {
+      setImporting(false);
     }
-    setImporting(false);
-    setDone(true);
   }
 
   return (

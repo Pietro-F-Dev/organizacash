@@ -1,4 +1,5 @@
-const CACHE = 'oc-v1';
+// Bumping the version deletes older caches on activate (v1 could hold API data).
+const CACHE = 'oc-v2';
 const PRECACHE = ['/', '/index.html'];
 
 self.addEventListener('install', (e) => {
@@ -14,22 +15,15 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-const BYPASS_HOSTS = new Set([
-  'firestore.googleapis.com',
-  'identitytoolkit.googleapis.com',
-  'securetoken.googleapis.com',
-  'firebase.googleapis.com',
-  'firebaseapp.com',
-  'firebaseio.com',
-  'www.googleapis.com',
-]);
-
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
 
   const url = new URL(e.request.url);
-  // Never cache API calls (port 3001) or Firebase/Google auth endpoints
-  if (url.port === '3001' || BYPASS_HOSTS.has(url.hostname)) return;
+  // Cache only the app's own static files. API responses hold per-user
+  // financial data and must never be stored, whatever host serves them.
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return;
+  if (e.request.headers.has('Authorization')) return;
 
   e.respondWith(
     caches.match(e.request).then((cached) => {

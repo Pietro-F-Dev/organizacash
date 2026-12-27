@@ -12,6 +12,7 @@ import {
 } from '@/components/ui';
 import { CheckIcon } from '@/components/icons';
 import { useApp } from '@/hooks/useApp';
+import { toISODate } from '@/utils/format';
 import type { TransactionType } from '@/types';
 
 interface Props {
@@ -25,7 +26,7 @@ export function AddTransactionModal({ onClose }: Props) {
   const [value, setValue] = useState(0);
   const [categoryId, setCategoryId] = useState('');
   const [accountId, setAccountId] = useState(accounts[0]?.id ?? '');
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(toISODate(new Date()));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

@@ -1,195 +1,151 @@
 # OrganizaCash
 
-> Aplicação de controle financeiro para freelancers e autônomos.
-> Vite · React 18 · TypeScript · Styled Components · Recharts · Firebase Auth.
+Controle financeiro para freelancers e autônomos: receitas, despesas, contas recorrentes, metas, orçamentos e investimentos em um só painel.
 
-![Stack](https://img.shields.io/badge/Vite-5-646CFF?style=flat-square)
-![React](https://img.shields.io/badge/React-18.3-61DAFB?style=flat-square)
-![TypeScript](https://img.shields.io/badge/TS-5.6-3178C6?style=flat-square)
+**[Acessar o app](https://organizacash.vercel.app)** (login com Google)
 
----
+![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-Auth-FFCA28?style=flat-square&logo=firebase&logoColor=black)
 
-## ✨ Funcionalidades
+![Dashboard do OrganizaCash com receitas, despesas, saldo, fluxo de caixa e gastos por categoria](docs/screenshots/dashboard.png)
 
-- 🎯 **Dashboard** com KPIs, fluxo de caixa, donut de categorias e tabela de transações recentes
-- 📋 **Transações** com filtros, busca, ordenação e modal de criação
-- 📊 **Relatórios** com gráficos de área, barras e donut + resumo por conta
-- 🎯 **Metas** com edição inline de progresso, valor e prazo
-- 💰 **Orçamentos** por categoria com alerta de estouro
-- 📈 **Investimentos** com alocação, rentabilidade YTD e lista de ativos
-- 🌗 **Dark / Light mode** persistente (localStorage)
-- 🎨 **Tema configurável** — cor de destaque, densidade
-- 🙈 **Esconder saldos** com um clique (proteção visual)
-- 🔐 **Auth com Google** via Firebase (com fallback demo)
-- ⚡ **Pronto para API REST** com Axios + interceptor de auth
+## Funcionalidades
 
----
+| Tela | O que faz |
+| --- | --- |
+| **Dashboard** | Receitas, despesas, saldo e total investido, com fluxo de caixa semanal, mensal, trimestral ou anual |
+| **Transações** | Cadastro, edição, busca, filtros e ordenação; importação de extrato CSV e exportação para impressão ou PDF |
+| **Agenda** | Contas e receitas recorrentes (semanais, mensais ou anuais), com aviso de atraso; pagar ou receber gera a transação |
+| **Metas** | Depósitos e retiradas, progresso e sugestão de aporte mensal para cumprir os prazos |
+| **Orçamentos** | Limite mensal por categoria, com alertas em 60%, 80% e 100% |
+| **Investimentos** | Carteira por tipo de ativo, rentabilidade no ano e dividendos; cada aporte gera a transação correspondente |
+| **Relatórios** | Receitas e despesas, margem líquida, distribuição de gastos e evolução do patrimônio |
+| **Configurações** | Contas, categorias, foto de perfil, notificações e aparência |
 
-## 🚀 Quick start
+O app também tem tema claro e escuro, botão para esconder os saldos, layout responsivo e pode ser instalado como PWA.
+
+## Telas
+
+| Transações | Agenda |
+| :---: | :---: |
+| ![Lista de transações com filtros](docs/screenshots/transacoes.png) | ![Contas e receitas recorrentes dos próximos 30 dias](docs/screenshots/agenda.png) |
+| **Metas** | **Orçamentos** |
+| ![Progresso das metas financeiras](docs/screenshots/metas.png) | ![Limites mensais por categoria](docs/screenshots/orcamentos.png) |
+| **Investimentos** | **Tema claro** |
+| ![Carteira de investimentos](docs/screenshots/investimentos.png) | ![Dashboard no tema claro](docs/screenshots/dashboard-claro.png) |
+
+<sub>Capturas feitas com dados fictícios.</sub>
+
+## Tecnologias
+
+- **Interface:** React 18, TypeScript, Styled Components e Recharts
+- **Rotas:** React Router 7
+- **Autenticação:** Firebase Auth (Google)
+- **Dados:** API REST via Axios
+- **Build e deploy:** Vite e Vercel
+
+## Como rodar
+
+Você precisa do Node.js 20.19 ou 22.12 em diante.
 
 ```bash
-# 1. Instalar dependências
+git clone https://github.com/Pietro-F-Dev/organizacash.git
+cd organizacash
 npm install
-
-# 2. (Opcional) Configurar Firebase
-cp .env.example .env
-# Preencha as variáveis VITE_FIREBASE_* com seus dados do console Firebase
-# Sem .env, o app funciona com a conta demo (botão "Entrar com conta demo")
-
-# 3. Rodar em dev
 npm run dev
-
-# 4. Build de produção
-npm run build && npm run preview
 ```
 
-Abra **http://localhost:5173**.
+O app abre em <http://localhost:5173>.
 
----
+Sem um arquivo `.env`, o login oferece uma **conta demo**. Ela permite navegar pelas telas, mas começa vazia e não salva transações, metas nem os demais dados que dependem da API.
 
-## 🏗️ Estrutura
+### Configuração completa
+
+Este repositório contém só o front-end. Para salvar dados, você precisa de um projeto no Firebase e de uma API com os [endpoints abaixo](#api).
+
+1. Crie um projeto no [console do Firebase](https://console.firebase.google.com/).
+2. Em **Authentication → Sign-in method**, habilite o **Google**.
+3. Em **Project settings → Your apps**, registre um app Web.
+4. Copie `.env.example` para `.env` e preencha os valores:
+
+| Variável | Descrição |
+| --- | --- |
+| `VITE_FIREBASE_API_KEY` | Chave do app Web |
+| `VITE_FIREBASE_AUTH_DOMAIN` | Domínio de autenticação |
+| `VITE_FIREBASE_PROJECT_ID` | ID do projeto |
+| `VITE_FIREBASE_STORAGE_BUCKET` | Bucket do projeto |
+| `VITE_FIREBASE_MESSAGING_SENDER_ID` | ID do remetente |
+| `VITE_FIREBASE_APP_ID` | ID do app |
+| `VITE_FIREBASE_MEASUREMENT_ID` | ID do Google Analytics (não está no `.env.example`) |
+| `VITE_API_BASE_URL` | Endereço da API, por exemplo `http://localhost:3001/api` |
+
+### Scripts
+
+| Comando | O que faz |
+| --- | --- |
+| `npm run dev` | Inicia o servidor de desenvolvimento |
+| `npm run build` | Verifica os tipos e gera a versão de produção em `dist/` |
+| `npm run preview` | Serve localmente a versão de produção |
+| `npm run lint` | Analisa o código com ESLint |
+| `npm run typecheck` | Verifica os tipos sem gerar arquivos |
+
+## API
+
+O front-end envia o ID token do Firebase em `Authorization: Bearer <token>`. A API deve validar esse token e devolver apenas os dados do usuário autenticado.
+
+| Recurso | GET | POST | PUT `/:id` | DELETE `/:id` |
+| --- | :---: | :---: | :---: | :---: |
+| `/transactions` | ✓ | ✓ | ✓ | ✓ |
+| `/goals` | ✓ | ✓ | ✓ | ✓ |
+| `/accounts` | ✓ | ✓ | | ✓ |
+| `/categories` | ✓ | ✓ | | ✓ |
+| `/budgets` | ✓ | ✓ | | ✓ |
+| `/investments` | ✓ | ✓ | | ✓ |
+
+Os formatos estão em [`src/types/domain.ts`](src/types/domain.ts). As recorrências da Agenda, a foto de perfil e as preferências de aparência ficam no `localStorage` do navegador e não são sincronizadas entre dispositivos.
+
+## Importação de extratos
+
+Em **Transações → Importar**, envie um arquivo `.csv` separado por vírgula ou ponto e vírgula:
+
+```csv
+data;descrição;valor
+05/03/2026;Projeto site;2500,00
+07/03/2026;Internet;-119,90
+```
+
+- **Data:** `DD/MM/AAAA` ou `AAAA-MM-DD`
+- **Valor:** `1.234,56` ou `1234.56`; negativo indica saída
+
+É possível escolher as colunas antes de importar. A categoria e a conta selecionadas valem para todas as linhas.
+
+## Estrutura do projeto
 
 ```
 src/
-├── App.tsx                  # Provider tree + rotas
-├── main.tsx                 # Entry point
-│
-├── components/
-│   ├── charts/              # AreaTrend, IncomeExpenseBars, Donut, Sparkline, StackedBar
-│   ├── icons/               # SVG icons (line, 24x24)
-│   ├── kpi/                 # KpiCard
-│   ├── layout/              # AppShell, Sidebar, Topbar
-│   ├── transactions/        # AddTransactionModal
-│   └── ui/                  # Button, Card, Chip, Input, Modal, ProgressBar, Segmented, Table
-│
-├── contexts/
-│   ├── AppContext.tsx       # Domínio: transactions, goals, budgets, etc (useReducer)
-│   ├── AuthContext.tsx      # User + signIn/signOut
-│   └── ThemeContext.tsx     # mode, density, accent, hideBalances
-│
-├── data/
-│   └── mock.ts              # Dados de exemplo (substituir por API)
-│
-├── hooks/
-│   ├── useApp.ts
-│   ├── useAuth.ts
-│   ├── useLocalStorage.ts
-│   ├── useMediaQuery.ts
-│   └── useThemeContext.ts
-│
-├── pages/
-│   ├── Dashboard.tsx
-│   ├── Investimentos.tsx
-│   ├── Login.tsx
-│   ├── Metas.tsx
-│   ├── Orcamentos.tsx
-│   ├── Relatorios.tsx
-│   ├── Settings.tsx
-│   └── Transacoes.tsx
-│
-├── routes/
-│   └── ProtectedRoute.tsx
-│
-├── services/
-│   ├── api.ts               # Axios instance + auth interceptor
-│   ├── auth.service.ts      # Wrapper Firebase Auth
-│   └── firebase.ts          # Init Firebase SDK
-│
-├── styles/
-│   └── GlobalStyle.tsx
-│
-├── theme/
-│   ├── styled.d.ts          # styled-components type extension
-│   ├── themes.ts            # buildTheme + light/dark color tables
-│   └── tokens.ts            # palette, radii, fonts, density
-│
-├── types/
-│   └── domain.ts            # Transaction, Goal, Budget, Investment, etc
-│
-└── utils/
-    └── format.ts            # formatBRL, formatBRLShort, formatPercent
+├── components/   # Interface, gráficos, layout e modais
+├── contexts/     # Estado global: dados, autenticação e tema
+├── data/         # Categorias padrão, criadas no primeiro login
+├── hooks/        # Recorrências, notificações e acesso aos contextos
+├── pages/        # Uma página por tela
+├── routes/       # Proteção de rotas
+├── services/     # Firebase e chamadas à API
+├── styles/       # Estilos globais
+├── theme/        # Cores, densidade e temas
+├── types/        # Tipos do domínio
+└── utils/        # Formatação e estatísticas
 ```
 
----
+## Próximos passos
 
-## 🔐 Configurando Firebase Auth (Google)
-
-1. Acesse [console.firebase.google.com](https://console.firebase.google.com/) e crie um projeto
-2. Em **Authentication → Sign-in method**, habilite **Google**
-3. Em **Project settings → Your apps**, registre um app Web e copie a config
-4. Cole os valores no `.env`:
-
-```env
-VITE_FIREBASE_API_KEY=...
-VITE_FIREBASE_AUTH_DOMAIN=...
-VITE_FIREBASE_PROJECT_ID=...
-VITE_FIREBASE_STORAGE_BUCKET=...
-VITE_FIREBASE_MESSAGING_SENDER_ID=...
-VITE_FIREBASE_APP_ID=...
-```
-
-Sem essas variáveis, o app cai automaticamente no modo **demo** (login local em localStorage).
-
----
-
-## 🌐 Conectando a uma API REST
-
-O cliente Axios está em `src/services/api.ts` com:
-
-- `baseURL` lido de `VITE_API_BASE_URL`
-- Interceptor que injeta o ID token do Firebase no header `Authorization`
-- Normalização centralizada de erros
-
-Crie services por recurso (ex: `transactions.service.ts`) chamando `api.get('/transactions')`, `api.post(...)`, etc. Os tipos em `src/types/domain.ts` já refletem o contrato esperado.
-
-Para trocar os mocks por dados reais, edite `src/contexts/AppContext.tsx` — substitua o `initialState` por estado vazio + um `useEffect` que carregue da API.
-
----
-
-## 🎨 Sistema de design
-
-Tokens em `src/theme/tokens.ts`. Temas light/dark compostos em `src/theme/themes.ts` via `buildTheme(mode, density, accent)`.
-
-Use o tema via styled-components:
-
-```tsx
-const Box = styled.div`
-  background: ${({ theme }) => theme.colors.surface};
-  color: ${({ theme }) => theme.colors.text};
-  padding: ${({ theme }) => theme.spacing.padCard};
-`;
-```
-
-Os tipos são extendidos via `src/theme/styled.d.ts`, então `theme` é totalmente type-safe.
-
----
-
-## 🧪 Scripts
-
-```bash
-npm run dev          # Vite dev server
-npm run build        # tsc -b && vite build
-npm run preview      # Servir o build local
-npm run lint         # ESLint
-npm run typecheck    # tsc --noEmit
-```
-
----
-
-## 🛣️ Próximos passos sugeridos
-
-- [ ] Tela de configurações completa (perfil, notificações, contas conectadas)
-- [ ] CRUD completo para metas (criar, excluir, marcar como concluída)
-- [ ] Importação de CSV de extratos bancários
+- [ ] Testes automatizados
+- [ ] Integração contínua com GitHub Actions
 - [ ] Categorização automática por regras
-- [ ] Notificações push de orçamento estourado
-- [ ] Multi-tenant (organizações)
-- [ ] Modo PWA / offline-first
-- [ ] Testes (Vitest + Testing Library)
-- [ ] CI/CD (GitHub Actions → Vercel/Netlify)
+- [ ] Sincronização das recorrências entre dispositivos
+- [ ] Notificações push
 
----
+## Licença
 
-## 📄 Licença
-
-Comercial. Todos os direitos reservados.
+Todos os direitos reservados.

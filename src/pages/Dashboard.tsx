@@ -22,7 +22,7 @@ import { AddTransactionModal } from '@/components/transactions/AddTransactionMod
 import { useApp } from '@/hooks/useApp';
 import { useAuth } from '@/hooks/useAuth';
 import { useThemeContext } from '@/hooks/useThemeContext';
-import { formatBRL, formatBRLShort, formatDateShort } from '@/utils/format';
+import { formatBRL, formatBRLShort, formatDateShort, toISODate } from '@/utils/format';
 import { monthlyStats, dailyNetFlow, dailyAmounts } from '@/utils/stats';
 
 const Hello = styled.div`
@@ -110,10 +110,12 @@ export function Dashboard() {
   const realMonths        = stats12m.map((d) => d.label);
 
   const { flowData, flowValue } = useMemo(() => {
-    const net = computedIncome - computedExpense;
+    const sum = (values: number[]) => values.reduce((s, v) => s + v, 0);
     switch (range) {
-      case '7d':
-        return { flowData: dailyNetFlow(transactions, 7), flowValue: net };
+      case '7d': {
+        const flowData = dailyNetFlow(transactions, 7);
+        return { flowData, flowValue: sum(flowData) };
+      }
       case '90d': {
         const stats = monthlyStats(transactions, 3);
         return {
@@ -126,10 +128,12 @@ export function Dashboard() {
           flowData: realIncomeSeries.map((inc, i) => inc - realExpenseSeries[i]),
           flowValue: realIncomeSeries.reduce((s, v) => s + v, 0) - realExpenseSeries.reduce((s, v) => s + v, 0),
         };
-      default:
-        return { flowData: dailyNetFlow(transactions, 30), flowValue: net };
+      default: {
+        const flowData = dailyNetFlow(transactions, 30);
+        return { flowData, flowValue: sum(flowData) };
+      }
     }
-  }, [range, transactions, computedIncome, computedExpense, realIncomeSeries, realExpenseSeries]);
+  }, [range, transactions, realIncomeSeries, realExpenseSeries]);
 
   const kpiSparks = useMemo(() => {
     const cumulative = (arr: number[]) =>
@@ -159,9 +163,9 @@ export function Dashboard() {
 
   const kpiTotals = useMemo(() => {
     if (range === '7d') {
-      const ago = new Date(); ago.setDate(ago.getDate() - 7);
-      const agoStr = ago.toISOString().slice(0, 10);
-      const txs = transactions.filter((t) => t.date >= agoStr);
+      const ago = new Date(); ago.setDate(ago.getDate() - 6);
+      const agoStr = toISODate(ago);
+      const txs = transactions.filter((t) => t.date >= agoStr && t.date <= toISODate(new Date()));
       return {
         income: txs.filter((t) => t.amount > 0).reduce((s, t) => s + t.amount, 0),
         expense: txs.filter((t) => t.amount < 0).reduce((s, t) => s + Math.abs(t.amount), 0),
@@ -256,7 +260,7 @@ export function Dashboard() {
                         <LegendDot $color={s.color} />
                         <span style={{ opacity: 0.85 }}>{s.label}</span>
                       </div>
-                      <Num style={{ color: '#FB7185' }}>{formatBRLShort(s.value)}</Num>
+                      <Num style={{ color: '#FB7185' }}>{hideBalances ? <HiddenVal>R$ 000</HiddenVal> : formatBRLShort(s.value)}</Num>
                     </div>
                   ))}
                 </div>

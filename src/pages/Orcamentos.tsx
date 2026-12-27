@@ -164,8 +164,8 @@ export function Orcamentos() {
   const { budgets, transactions, getCategory, removeBudget } = useApp();
   const { hideBalances } = useThemeContext();
   const [addModalOpen, setAddModalOpen] = useState(false);
-  const [selectedYear, setSelectedYear] = useState(2026);
-  const [selectedMonth, setSelectedMonth] = useState(5);
+  const [selectedYear, setSelectedYear] = useState(() => new Date().getFullYear());
+  const [selectedMonth, setSelectedMonth] = useState(() => new Date().getMonth() + 1);
 
   const goPrev = () => {
     if (selectedMonth === 1) { setSelectedMonth(12); setSelectedYear((y) => y - 1); }

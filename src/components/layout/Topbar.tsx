@@ -16,7 +16,7 @@ import {
 } from '@/components/icons';
 import { SearchInput } from '@/components/ui';
 import { formatBRL, formatDateShort } from '@/utils/format';
-import { NAV } from './Sidebar';
+import { NAV } from './navItems';
 
 const Wrap = styled.div`
   display: flex;
@@ -368,7 +368,7 @@ export function Topbar() {
                       <span style={{ fontSize: 16 }}>{t.amount < 0 ? '↓' : '↑'}</span>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.description}</div>
-                        <div style={{ fontSize: 11, opacity: 0.5, marginTop: 1 }}>{formatDateShort(t.date)} · {formatBRL(t.amount)}</div>
+                        <div style={{ fontSize: 11, opacity: 0.5, marginTop: 1 }}>{formatDateShort(t.date)} · {hideBalances ? 'R$ ••••' : formatBRL(t.amount)}</div>
                       </div>
                     </ResultItem>
                   ))}
@@ -382,7 +382,7 @@ export function Topbar() {
                       <span style={{ fontSize: 16 }}>{g.icon}</span>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontWeight: 500 }}>{g.name}</div>
-                        <div style={{ fontSize: 11, opacity: 0.5, marginTop: 1 }}>Meta: {formatBRL(g.target)}</div>
+                        <div style={{ fontSize: 11, opacity: 0.5, marginTop: 1 }}>Meta: {hideBalances ? 'R$ ••••' : formatBRL(g.target)}</div>
                       </div>
                     </ResultItem>
                   ))}
@@ -396,7 +396,7 @@ export function Topbar() {
                       <span style={{ fontFamily: 'monospace', fontSize: 11, fontWeight: 700, opacity: 0.7, minWidth: 40 }}>{inv.ticker.slice(0, 4)}</span>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{inv.name}</div>
-                        <div style={{ fontSize: 11, opacity: 0.5, marginTop: 1 }}>{inv.type} · {formatBRL(inv.qty * inv.price)}</div>
+                        <div style={{ fontSize: 11, opacity: 0.5, marginTop: 1 }}>{inv.type} · {hideBalances ? 'R$ ••••' : formatBRL(inv.qty * inv.price)}</div>
                       </div>
                     </ResultItem>
                   ))}

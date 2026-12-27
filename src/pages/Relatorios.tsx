@@ -56,12 +56,16 @@ export function Relatorios() {
       .filter((c) => c.type === 'out')
       .map((c) => {
         const v = transactions
-          .filter((t) => t.categoryId === c.id && t.amount < 0)
+          .filter((t) => {
+            if (t.categoryId !== c.id || t.amount >= 0) return false;
+            const [ty, tm] = t.date.split('-').map(Number);
+            return periodStats.some((s) => s.year === ty && s.month === tm);
+          })
           .reduce((s, t) => s + Math.abs(t.amount), 0);
         return { label: c.name, value: v, color: c.color };
       })
       .sort((a, b) => b.value - a.value),
-    [transactions, categories],
+    [transactions, categories, periodStats],
   );
 
   const segmentsTotal = catTotals.reduce((a, b) => a + b.value, 0);

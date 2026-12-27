@@ -151,6 +151,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
           ? cats
           : await categoriesService.seed(defaultCategories);
 
+        // The user may have signed out or switched accounts while this was loading.
+        if (auth?.currentUser?.uid !== user.uid) return;
         dispatch({ type: 'HYDRATE', payload: { transactions, accounts, goals, budgets, investments, categories } });
       } catch (e) {
         console.error('Erro ao carregar dados:', e);

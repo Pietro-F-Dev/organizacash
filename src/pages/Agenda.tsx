@@ -18,8 +18,8 @@ import {
 import { CheckIcon, PlusIcon, TrashIcon, EditIcon } from '@/components/icons';
 import { useApp } from '@/hooks/useApp';
 import { useRecurring, projectOccurrences } from '@/hooks/useRecurring';
-import { formatBRL } from '@/utils/format';
-import type { RecurringFrequency, RecurringTransaction } from '@/types';
+import { formatBRL, toISODate } from '@/utils/format';
+import type { RecurringFrequency, RecurringTransaction, TransactionType } from '@/types';
 
 const PT_MONTHS_SHORT = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 const PT_WEEKDAYS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
@@ -156,7 +156,8 @@ const RecurringRow = styled.div`
 
 interface FormState {
   description: string;
-  amount: number;
+  type: TransactionType;
+  amount: number; // always positive; `type` gives the sign
   categoryId: string;
   accountId: string;
   frequency: RecurringFrequency;
@@ -167,6 +168,7 @@ interface FormState {
 
 const BLANK: FormState = {
   description: '',
+  type: 'out',
   amount: 0,
   categoryId: '',
   accountId: '',
@@ -202,7 +204,7 @@ export function Agenda() {
   const grouped = useMemo(() => {
     const map = new Map<string, typeof visible>();
     for (const o of visible) {
-      const ds = o.date.toISOString().slice(0, 10);
+      const ds = toISODate(o.date);
       if (!map.has(ds)) map.set(ds, []);
       map.get(ds)!.push(o);
     }
@@ -210,7 +212,7 @@ export function Agenda() {
   }, [visible]);
 
   function openAdd() {
-    setForm({ ...BLANK, categoryId: categories[0]?.id ?? '', accountId: accounts[0]?.id ?? '' });
+    setForm({ ...BLANK, categoryId: categories.find((c) => c.type === BLANK.type)?.id ?? '', accountId: accounts[0]?.id ?? '' });
     setEditItem(null);
     setFormOpen(true);
   }
@@ -218,7 +220,8 @@ export function Agenda() {
   function openEdit(r: RecurringTransaction) {
     setForm({
       description: r.description,
-      amount: r.amount,
+      type: r.amount >= 0 ? 'in' : 'out',
+      amount: Math.abs(r.amount),
       categoryId: r.categoryId,
       accountId: r.accountId,
       frequency: r.frequency,
@@ -234,7 +237,7 @@ export function Agenda() {
     if (!form.description.trim() || form.amount === 0) return;
     const data: Omit<RecurringTransaction, 'id'> = {
       description: form.description.trim(),
-      amount: form.amount,
+      amount: form.type === 'in' ? form.amount : -form.amount,
       categoryId: form.categoryId,
       accountId: form.accountId,
       frequency: form.frequency,
@@ -250,7 +253,7 @@ export function Agenda() {
   async function handlePay(key: string, o: typeof occurrences[0]) {
     setPayingKey(key);
     try {
-      const dateStr = o.date.toISOString().slice(0, 10);
+      const dateStr = toISODate(o.date);
       await addTransaction({
         date: dateStr,
         description: o.item.description,
@@ -433,11 +436,12 @@ export function Agenda() {
             <Field>
               <label>Tipo</label>
               <Select
-                value={form.amount >= 0 ? 'in' : 'out'}
-                onChange={(e) => setForm((p) => ({
-                  ...p,
-                  amount: e.target.value === 'in' ? Math.abs(p.amount) : -Math.abs(p.amount),
-                }))}
+                value={form.type}
+                onChange={(e) => {
+                  const type = e.target.value as TransactionType;
+                  const categoryId = categories.find((c) => c.type === type)?.id ?? '';
+                  setForm((p) => ({ ...p, type, categoryId }));
+                }}
               >
                 <option value="in">Receita</option>
                 <option value="out">Despesa</option>
@@ -448,11 +452,11 @@ export function Agenda() {
             <Field>
               <label>Categoria</label>
               <Select value={form.categoryId} onChange={(e) => setForm((p) => ({ ...p, categoryId: e.target.value }))}>
-                {form.amount >= 0
+                {form.type === 'in'
                   ? incomeCategories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)
                   : expenseCategories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)
                 }
-                {(form.amount >= 0 ? incomeCategories : expenseCategories).length === 0 &&
+                {(form.type === 'in' ? incomeCategories : expenseCategories).length === 0 &&
                   categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)
                 }
               </Select>

@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
-import { useLocalStorage } from './useLocalStorage';
+import { useUserStorage } from './useUserStorage';
+import { toISODate } from '@/utils/format';
 import type { RecurringTransaction } from '@/types';
 
 function uid() {
@@ -7,8 +8,8 @@ function uid() {
 }
 
 export function useRecurring() {
-  const [items, setItems] = useLocalStorage<RecurringTransaction[]>('oc.recurring', []);
-  const [paidKeys, setPaidKeys] = useLocalStorage<string[]>('oc.agenda.paid', []);
+  const [items, setItems] = useUserStorage<RecurringTransaction[]>('oc.recurring', []);
+  const [paidKeys, setPaidKeys] = useUserStorage<string[]>('oc.agenda.paid', []);
 
   const add = useCallback((item: Omit<RecurringTransaction, 'id'>) => {
     const created: RecurringTransaction = { ...item, id: uid() };
@@ -57,7 +58,7 @@ export function projectOccurrences(
         const d = new Date(today.getFullYear(), today.getMonth() + offset, r.dayOfMonth);
         if (d < new Date(today.getTime() - 30 * 86400000)) continue;
         if (d > end) break;
-        const dateStr = d.toISOString().slice(0, 10);
+        const dateStr = toISODate(d);
         result.push({ key: `${r.id}:${dateStr}`, date: new Date(d), item: r });
       }
     } else if (r.frequency === 'weekly') {
@@ -65,7 +66,7 @@ export function projectOccurrences(
       d.setDate(d.getDate() - d.getDay() + r.dayOfMonth);
       if (d < today) d.setDate(d.getDate() + 7);
       while (d <= end) {
-        const dateStr = d.toISOString().slice(0, 10);
+        const dateStr = toISODate(d);
         result.push({ key: `${r.id}:${dateStr}`, date: new Date(d), item: r });
         d.setDate(d.getDate() + 7);
       }
@@ -74,7 +75,7 @@ export function projectOccurrences(
       for (const year of [today.getFullYear(), today.getFullYear() + 1]) {
         const d = new Date(year, month, r.dayOfMonth);
         if (d >= new Date(today.getTime() - 30 * 86400000) && d <= end) {
-          const dateStr = d.toISOString().slice(0, 10);
+          const dateStr = toISODate(d);
           result.push({ key: `${r.id}:${dateStr}`, date: new Date(d), item: r });
         }
       }

@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 import { NavLink } from 'react-router-dom';
-import { NAV } from './Sidebar';
+import { NAV } from './navItems';
 
 const Wrap = styled.nav`
   display: none;
