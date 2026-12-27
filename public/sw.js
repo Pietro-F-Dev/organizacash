@@ -1,10 +1,10 @@
 // Bumping the version deletes older caches on activate (v1 could hold API data).
-const CACHE = 'oc-v2';
-const PRECACHE = ['/', '/index.html'];
+const CACHE = 'oc-v3';
+const SHELL = '/index.html';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)));
+  e.waitUntil(caches.open(CACHE).then((c) => c.add(SHELL)));
 });
 
 self.addEventListener('activate', (e) => {
@@ -14,6 +14,36 @@ self.addEventListener('activate', (e) => {
       .then(() => self.clients.claim()),
   );
 });
+
+async function save(key, res) {
+  const cache = await caches.open(CACHE);
+  await cache.put(key, res);
+}
+
+// Pages and files with fixed names: the network wins, so a new release shows
+// up on the first visit. The cached copy is only for when there is no network.
+async function networkFirst(e, key) {
+  try {
+    const res = await fetch(e.request);
+    if (res.ok) e.waitUntil(save(key, res.clone()));
+    return res;
+  } catch (err) {
+    const cached = await caches.match(key);
+    if (cached) return cached;
+    throw err;
+  }
+}
+
+// Build files carry a content hash in their name, so a cached copy is never stale.
+async function cacheFirst(e) {
+  const cached = await caches.match(e.request);
+  if (cached) return cached;
+  const res = await fetch(e.request);
+  // The host answers missing files with index.html; never store that as an asset.
+  const isPage = (res.headers.get('Content-Type') || '').includes('text/html');
+  if (res.ok && !isPage) e.waitUntil(save(e.request, res.clone()));
+  return res;
+}
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
@@ -25,16 +55,10 @@ self.addEventListener('fetch', (e) => {
   if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return;
   if (e.request.headers.has('Authorization')) return;
 
-  e.respondWith(
-    caches.match(e.request).then((cached) => {
-      const network = fetch(e.request).then((res) => {
-        if (res.ok) {
-          const clone = res.clone();
-          caches.open(CACHE).then((c) => c.put(e.request, clone));
-        }
-        return res;
-      });
-      return cached || network;
-    }),
-  );
+  if (url.pathname.startsWith('/assets/')) {
+    e.respondWith(cacheFirst(e));
+  } else {
+    // Every route is the same page, so they all share one cached copy.
+    e.respondWith(networkFirst(e, e.request.mode === 'navigate' ? SHELL : e.request));
+  }
 });
