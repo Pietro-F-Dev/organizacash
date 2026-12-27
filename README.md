@@ -138,14 +138,6 @@ src/
 └── utils/        # Formatação e estatísticas
 ```
 
-## Próximos passos
-
-- [ ] Testes automatizados
-- [ ] Integração contínua com GitHub Actions
-- [ ] Categorização automática por regras
-- [ ] Sincronização das recorrências entre dispositivos
-- [ ] Notificações push
-
 ## Licença
 
 Todos os direitos reservados.
