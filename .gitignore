@@ -8,33 +8,63 @@ build/
 
 # Environment variables (never commit secrets)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 
-# Test coverage
+# Keys and credentials
+*.pem
+*.key
+*.p12
+*.pfx
+*service-account*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json
+
+# Personal financial data (statements and exports)
+*.csv
+*.ofx
+*.xls
+*.xlsx
+
+# Test output
 coverage/
+playwright-report/
+test-results/
 
 # Logs
 *.log
 logs/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
 
 # Cache
 .cache/
 .parcel-cache/
 .vite/
+.eslintcache
+.npm/
+
+# Deploy tools
+.vercel/
+.firebase/
 
 # TypeScript incremental build
 *.tsbuildinfo
 vite.config.js
 vite.config.d.ts
 
+# Temporary files, backups and archives
+tmp/
+temp/
+*.tmp
+*.bak
+*.orig
+*.zip
+*.rar
+*.7z
+
 # OS
 .DS_Store
 Thumbs.db
+desktop.ini
 
 # Editors
 .vscode/*
@@ -43,5 +73,8 @@ Thumbs.db
 *.suo
 *.sw?
 
-# Claude Code (local AI context — not needed in repo)
+# AI assistants (local context, not needed in repo)
 .claude/
+CLAUDE.local.md
+.cursor/
+.aider*
